@@ -1,6 +1,7 @@
 from chatbot.controller import (
     ConvState,
     is_confirmation,
+    looks_like_recap,
     note_recap_given,
     unsupported_quotes,
     Phase,
@@ -358,3 +359,38 @@ def test_third_party_mind_by_case_marker():
         assert any("P6" in f for f in check_reply(r, s)), r
     for r in allowed:
         assert not any("P6" in f for f in check_reply(r, s)), r
+
+
+# ---------- 11/30 실제 로그: 확인 질문 없는 정리 ----------
+
+RECAP_NO_ASK = (
+    '한 가지 새로운 사실이 나왔네요. 정리해보면, 일어난 일은 "2주 전부터 연락이 줄었다", '
+    '"주말에 만나면 잘 챙겨준다"이고, 느낀 마음은 "서운하다"이고, '
+    '떠오른 생각은 "마음이 식은 것 같다"인 것 같아요.'
+)
+
+
+def test_recap_without_ask_is_still_a_recap():
+    """확인 질문이 빠진 정리도 정리로 인정해야 '질문 없음'을 잡을 수 있다."""
+    assert looks_like_recap(RECAP_NO_ASK)
+
+
+def test_recap_without_ask_gets_promoted_and_flagged():
+    s = controlled_state(phase=Phase.PHASE2_PROBE, probe_questions=2,
+                         said=["2주 전부터 연락이 줄었다", "주말에 만나면 잘 챙겨준다"])
+    note_recap_given(s, RECAP_NO_ASK)
+    assert s.phase is Phase.PHASE2R_RECAP
+    assert any("확인하는 질문 없음" in f for f in check_reply(RECAP_NO_ASK, s))
+
+
+def test_ordinary_probe_reply_is_not_a_recap():
+    """정리 선언도 확인 질문도 없으면 정리가 아니다."""
+    assert not looks_like_recap("평소에는 답장이 얼마나 걸렸는지 기억하세요?")
+    assert not looks_like_recap("그런 생각이 드셨군요. 그때 무슨 일이 있었나요?")
+
+
+def test_quote_that_changes_meaning_is_flagged():
+    """'좋게 말한 적 없다'를 '직접 말한 적 없다'로 바꾸면 뜻이 달라진다."""
+    said = ["나도 서운하다고 좋게 말한 적은 없고 답장 늦으면 톡 끊어버리긴 했어"]
+    assert "서운함을 직접 말한 적은 없다" in unsupported_quotes(
+        '"서운함을 직접 말한 적은 없다"는 것도 일어난 일에 들어가요.', said)

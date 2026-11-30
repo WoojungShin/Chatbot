@@ -166,3 +166,36 @@ def test_resend_after_failure_does_not_double_count(monkeypatch):
 
     assert [m["content"] for m in t.session_state["messages"]] == [msg, REPLY]
     assert t.session_state["state"].said.count(msg) == 1
+
+
+def test_flags_still_recorded_when_display_is_off(monkeypatch):
+    """규칙 검사 표시를 꺼도 검사는 돌고 결과가 로그에 남는다."""
+    flagged = "지금은 그만 만나는 쪽이 낫습니다."  # P10 위반
+
+    def create(**kw):
+        block = types.SimpleNamespace(type="text", text=flagged)
+        return types.SimpleNamespace(content=[block], usage=_usage())
+
+    monkeypatch.setattr(
+        anthropic, "Anthropic",
+        lambda *a, **k: types.SimpleNamespace(
+            messages=types.SimpleNamespace(create=create)),
+    )
+    t = AppTest.from_file(APP, default_timeout=60)
+    t.secrets["ANTHROPIC_API_KEY"] = "sk-ant-test"
+    t.run()
+    t.session_state["intake_done"] = True
+    t.session_state["state"].slots = dict(SLOTS)
+    t.session_state["state"].recap_confirmed = True
+    t.run()
+
+    box = [c for c in t.checkbox if c.label == "규칙 검사 표시"][0]
+    assert box.value is False  # 기본값은 꺼짐
+
+    t.chat_input[0].set_value("그래서 어떻게 해야 돼?").run()
+
+    # 화면에는 안 뜨지만
+    assert not any("P10" in w.value for w in t.warning)
+    # 로그에는 남는다
+    recorded = [f for fs in t.session_state["flags"].values() for f in fs]
+    assert any("P10" in f for f in recorded), recorded

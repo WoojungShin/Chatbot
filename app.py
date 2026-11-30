@@ -209,6 +209,11 @@ with st.sidebar:
             help="켜면 글자가 흐르듯 나오지만, 연결이 한 번 끊기면 그 응답이 중간에 "
                  "잘릴 수 있습니다. 끄면 한 번에 받아서 더 안정적입니다.",
         )
+        show_flags = st.checkbox(
+            "규칙 검사 표시", value=False,
+            help="응답 아래에 규칙 위반 의심 표시를 띄웁니다. 꺼도 검사는 그대로 돌고, "
+                 "결과는 대화 로그에 남습니다.",
+        )
 
         if st.button("대화 초기화", use_container_width=True):
             st.session_state.messages = []
@@ -299,8 +304,9 @@ if controlled and not st.session_state.intake_done:
 for i, m in enumerate(st.session_state.messages):
     with st.chat_message(m["role"]):
         st.markdown(m["content"])
-        for flag in st.session_state.flags.get(i, []):
-            st.warning(flag, icon="⚠️")
+        if show_flags:  # 검사는 계속 돌고 표시만 끈다
+            for flag in st.session_state.flags.get(i, []):
+                st.warning(flag, icon="⚠️")
 
 # 응답을 받는 동안에는 입력창을 닫는다.
 # 열어두면 스트리밍 중에 들어온 입력이 스크립트를 다시 돌리고, 진행 중이던
@@ -388,8 +394,9 @@ if pending:
         if controlled:
             note_recap_given(cs, reply)  # 정리를 내놓았으면 Phase2R로 올린 뒤 검사한다
         flags = check_reply(reply, cs) if controlled else []
-        for flag in flags:
-            st.warning(flag, icon="⚠️")
+        if show_flags:
+            for flag in flags:
+                st.warning(flag, icon="⚠️")
 
     idx = len(st.session_state.messages)
     st.session_state.messages.append({"role": "assistant", "content": reply})

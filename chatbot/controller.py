@@ -84,6 +84,15 @@ THIRD_PARTY_LABEL = [r"그런\s*사람", r"이런\s*식으로\s*[^.?!]{0,15}사�
 RECAP_FACT_MARKERS = [r"일어난\s*일", r"사실", r"확인된"]
 RECAP_INTERP_MARKERS = [r"해석", r"받아들", r"느끼신", r"생각", r"보신", r"느낀\s*마음", r"떠오른"]
 RECAP_ASK_MARKERS = [r"맞(나요|을까요|습니까|는지)", r"잘못\s*나눈", r"빠뜨린", r"틀린\s*게", r"고칠\s*게"]
+# 정리를 시작하겠다고 스스로 밝히는 말.
+# 확인 질문이 빠진 정리를 잡으려면 이게 필요하다. 질문이 없다는 이유로 정리가 아니라고
+# 보면, 정작 "확인 없이 넘어간 정리"를 검사에서 놓친다.
+RECAP_ANNOUNCE_MARKERS = [
+    r"정리해\s*(보면|볼게요|보겠|드리면|보니)",
+    r"정리하면",
+    r"정리해\s*보\s*면",
+    r"지금까지\s*(들은|말씀|나눈)",
+]
 
 # Phase2R에서 사용자가 정리를 받아들였는지 판정
 CONFIRM_MARKERS = [r"맞아", r"맞습니다", r"맞네", r"그래요", r"그렇습니다", r"네\b", r"응\b", r"정확해", r"동의"]
@@ -259,11 +268,19 @@ def count_questions(reply: str) -> int:
 
 
 def looks_like_recap(reply: str) -> bool:
-    """모델이 지시 전에 스스로 정리를 내놓았는지 본다."""
+    """모델이 지시 전에 스스로 정리를 내놓았는지 본다.
+
+    확인 질문이 있거나, 정리하겠다고 스스로 밝혔으면 정리로 본다.
+    질문까지 있어야 정리로 인정하면 순환이 생긴다 — 질문이 없어서 정리가 아니고,
+    정리가 아니어서 "질문 없음"을 못 잡는다. 그 구멍으로 확인 없는 정리가 지나갔다.
+    """
     return (
         _has_marker(reply, RECAP_FACT_MARKERS)
         and _has_marker(reply, RECAP_INTERP_MARKERS)
-        and _has_marker(reply, RECAP_ASK_MARKERS)
+        and (
+            _has_marker(reply, RECAP_ASK_MARKERS)
+            or _has_marker(reply, RECAP_ANNOUNCE_MARKERS)
+        )
     )
 
 

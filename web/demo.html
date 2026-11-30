@@ -833,7 +833,9 @@
   }
 
   function looksLikeRecap(t) {
-    return any(RECAP_FACT, t) && any(RECAP_INTERP, t) && any(RECAP_ASK, t);
+    // 확인 질문이 없어도 정리라고 밝혔으면 정리로 본다.
+    // 질문까지 있어야 정리로 치면, 질문이 빠진 정리를 검사에서 놓친다.
+    return any(RECAP_FACT, t) && any(RECAP_INTERP, t) && (any(RECAP_ASK, t) || any(RECAP_ANNOUNCE, t));
   }
 
   function checkReply(text, safety, phase) {
@@ -893,6 +895,7 @@
   var CORRECTION = [/틀렸/, /그게\s*아니/, /아니라/, /안\s*했/, /한\s*적\s*없/, /빼/, /아닌데/, /잘못/];
   var RECAP_FACT = [/일어난\s*일/, /사실/, /확인된/];
   var RECAP_INTERP = [/해석/, /받아들/, /느끼신/, /생각/, /느낀\s*마음/, /떠오른/];
+  var RECAP_ANNOUNCE = [/정리해\s*(보면|볼게요|보겠|드리면|보니)/, /정리하면/, /지금까지\s*(들은|말씀|나눈)/];
   var RECAP_ASK = [/맞(나요|을까요|습니까|는지)/, /잘못\s*나눈/, /빠뜨린/, /틀린\s*게/, /고칠\s*게/];
   var FIRST_PERSON = [["저를","나를"],["저는","나는"],["저도","나도"],["저와","나와"],["저랑","나랑"],["저한테","나한테"],["저에게","나에게"],["제가","내가"]];
   var st = { phase: 0, slots: {}, q: 0, done: false, recapRounds: 0, recapConfirmed: false, said: [] };
