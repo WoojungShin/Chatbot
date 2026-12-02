@@ -1,4 +1,4 @@
-# Principle Chatbot — 연애 상담 컨트롤러
+# ForYou — 연애 상담 컨트롤러
 
 **원칙(principles)** 과 **예시(examples)** 를 YAML로 정의하면, 그 두 조건에 맞춰 대화하는 Claude 기반 챗봇.
 

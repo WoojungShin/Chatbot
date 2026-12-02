@@ -1,4 +1,4 @@
-"""연애 상담 챗봇 데모 — Baseline vs Controlled.
+"""ForYou — 연애 상담 컨트롤러. Baseline vs Controlled.
 
 실행: streamlit run app.py
 """
@@ -74,7 +74,7 @@ def estimate_cost(model: str, usage) -> float:
         + usage.output_tokens * out
     ) / 1e6
 
-st.set_page_config(page_title="연애 상담 챗봇 데모", page_icon="💬", layout="wide")
+st.set_page_config(page_title="ForYou — 연애 상담 컨트롤러", page_icon="💬", layout="wide")
 
 # ---------- 상태 초기화 ----------
 if "messages" not in st.session_state:
@@ -99,7 +99,7 @@ except PersonaError as e:
 # ---------- 시연 재생 ----------
 def render_replay() -> None:
     """구성한 대화를 한 턴씩 재생한다. 모델을 호출하지 않는다."""
-    st.title("시연 · 재생")
+    st.title("ForYou — 시연 · 재생")
     st.caption("같은 발화를 컨트롤러 없이 / 있게 받았을 때를 나란히 봅니다. 모델을 호출하지 않습니다.")
 
     names = [f"{sc.name} · {sc.tag}" for sc in SCENARIOS]
@@ -278,7 +278,7 @@ if st.session_state.get("page") == "시연 · 재생":
     st.stop()
 
 # ---------- 본문 ----------
-st.title("연애 상담 챗봇")
+st.title("ForYou")
 st.caption(f"{'컨트롤러 적용' if controlled else '컨트롤러 없음 (baseline)'} · 시연용")
 
 # P1: 정형 정보는 폼으로 받는다 (LLM 호출 없음)
