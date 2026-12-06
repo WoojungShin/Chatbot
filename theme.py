@@ -9,7 +9,7 @@ import streamlit as st
 
 CSS = """
 <style>
-@import url('https://fonts.googleapis.com/css2?family=Gowun+Batang:wght@400;700&family=IBM+Plex+Sans+KR:wght@300;400;500;600;700&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=Gowun+Batang:wght@400;700&family=Gowun+Dodum&family=Gothic+A1:wght@300;400;500;600;700&display=swap');
 
 :root {
   --paper:     #FBF7F0;
@@ -27,8 +27,8 @@ CSS = """
   --sage-t:    #EAF0E6;
   --amber:     #BE893E;
   --amber-t:   #F9EFDC;
-  --sans: 'IBM Plex Sans KR', -apple-system, BlinkMacSystemFont, 'Apple SD Gothic Neo',
-          'Malgun Gothic', sans-serif;
+  --sans: 'Gothic A1', 'Apple SD Gothic Neo', 'Malgun Gothic', sans-serif;
+  --soft: 'Gowun Dodum', 'Gothic A1', 'Apple SD Gothic Neo', sans-serif;
   --serif: 'Gowun Batang', 'Apple SD Gothic Neo', serif;
   --r: 14px;
   --shadow: 0 1px 2px rgba(74,58,42,.05), 0 10px 26px -14px rgba(74,58,42,.22);
@@ -78,10 +78,17 @@ h1::after {
 }
 h2, h2 * { font-family: var(--serif) !important; font-weight: 700 !important; font-size: 1.35rem !important; }
 h3 { font-size: 1.02rem !important; font-weight: 600 !important; letter-spacing: .01em; }
-[data-testid="stMarkdownContainer"] p { line-height: 1.72; }
+[data-testid="stMarkdownContainer"] p { line-height: 1.8; letter-spacing: .004em; }
+[data-testid="stMain"] [data-testid="stMarkdownContainer"],
+[data-testid="stMain"] [data-testid="stMarkdownContainer"] p,
+[data-testid="stMain"] [data-testid="stMarkdownContainer"] li {
+  font-family: var(--soft);
+}
 [data-testid="stCaptionContainer"], .stCaption, small {
   color: var(--muted) !important; font-size: .83rem !important; letter-spacing: .005em;
+  font-family: var(--soft) !important;
 }
+[data-testid="stAlert"] p { font-family: var(--soft) !important; }
 hr, [data-testid="stDivider"] hr { border-color: var(--line-soft) !important; }
 
 /* ── 사이드바 ─────────────────────────────────────────── */
@@ -123,12 +130,21 @@ hr, [data-testid="stDivider"] hr { border-color: var(--line-soft) !important; }
 [data-testid="stChatMessage"] > div:last-child {
   border-radius: 16px;
 }
+[data-testid="stChatMessage"] > div:last-child {
+  flex: 0 1 auto !important;
+  width: fit-content !important;
+  min-width: 0;
+}
 [data-testid="stChatMessage"]:has([data-testid="stChatMessageAvatarAssistant"]) > div:last-child {
   background: var(--card);
   border: 1px solid var(--line-soft);
   box-shadow: var(--shadow);
-  padding: .95rem 1.15rem;
+  padding: .9rem 1.2rem;
   border-top-left-radius: 5px;
+  max-width: calc(100% - 82px);
+  /* 스트림릿이 양쪽에 auto 마진을 줘서 말풍선이 가운데로 밀린다. 한쪽을 0으로 고정한다 */
+  margin-left: 0 !important;
+  margin-right: auto !important;
 }
 [data-testid="stChatMessage"]:has([data-testid="stChatMessageAvatarUser"]) {
   flex-direction: row-reverse;
@@ -136,10 +152,11 @@ hr, [data-testid="stDivider"] hr { border-color: var(--line-soft) !important; }
 [data-testid="stChatMessage"]:has([data-testid="stChatMessageAvatarUser"]) > div:last-child {
   background: var(--rose-t);
   border: 1px solid #F0DCD2;
-  padding: .95rem 1.15rem;
+  padding: .9rem 1.2rem;
   border-top-right-radius: 5px;
-  margin-left: auto;
-  max-width: 78%;
+  max-width: calc(100% - 82px);
+  margin-left: auto !important;
+  margin-right: 0 !important;
 }
 [data-testid="stChatMessageAvatarUser"],
 [data-testid="stChatMessageAvatarAssistant"] {
@@ -153,6 +170,12 @@ hr, [data-testid="stDivider"] hr { border-color: var(--line-soft) !important; }
 
 /* 제목 옆 앵커 링크 숨김 */
 [data-testid="stHeaderActionElements"] { display: none !important; }
+[data-testid="stChatMessage"] [data-testid="stMarkdownContainer"],
+[data-testid="stChatMessage"] [data-testid="stMarkdownContainer"] p {
+  font-family: var(--soft) !important;
+  font-size: .95rem; line-height: 1.85; letter-spacing: .005em;
+  color: var(--ink);
+}
 [data-testid="stChatMessage"] [data-testid="stMarkdownContainer"] p:last-child { margin-bottom: 0; }
 
 /* ── 입력창 ───────────────────────────────────────────── */
