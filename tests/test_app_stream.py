@@ -138,6 +138,64 @@ def test_empty_reply_restores_state(monkeypatch):
     assert any("stop_reason=max_tokens" in e.value for e in t.error)
 
 
+class _ThinkingOnly:
+    """thinking 블록만 돌아오고 max_tokens에 닿은 응답 — 실제로 겪었던 실패."""
+    def __init__(self):
+        self.content = [types.SimpleNamespace(type="thinking", thinking="…")]
+        self.stop_reason = "max_tokens"
+        self.usage = types.SimpleNamespace(
+            input_tokens=100, output_tokens=800,
+            cache_read_input_tokens=0, cache_creation_input_tokens=0,
+        )
+
+
+def test_thinking_only_reply_is_explained(monkeypatch):
+    """생각만 하다 끝난 경우, 왜 비었는지 화면에 남는다."""
+    monkeypatch.setattr(
+        anthropic, "Anthropic",
+        lambda *a, **k: types.SimpleNamespace(
+            messages=types.SimpleNamespace(create=lambda **kw: _ThinkingOnly())),
+    )
+    t = AppTest.from_file(APP, default_timeout=60)
+    t.secrets["ANTHROPIC_API_KEY"] = "sk-ant-test"
+    t.run()
+    t.session_state["intake_done"] = True
+    t.session_state["state"].slots = dict(SLOTS)
+    t.run()
+
+    t.chat_input[0].set_value("나한테 거짓말을 했어").run()
+
+    assert t.session_state["messages"] == []
+    assert t.chat_input[0].proto.disabled is False
+    joined = " ".join(e.value for e in t.error)
+    assert "생각 과정이 길어져" in joined, joined
+    assert "thinking" in joined
+
+
+def test_thinking_is_disabled_by_default(monkeypatch):
+    """기본값에서는 thinking을 꺼서 max_tokens를 본문이 다 쓰게 한다."""
+    seen = {}
+
+    def create(**kw):
+        seen.update(kw)
+        return _create(**kw)
+
+    monkeypatch.setattr(
+        anthropic, "Anthropic",
+        lambda *a, **k: types.SimpleNamespace(
+            messages=types.SimpleNamespace(create=create)),
+    )
+    t = AppTest.from_file(APP, default_timeout=60)
+    t.secrets["ANTHROPIC_API_KEY"] = "sk-ant-test"
+    t.run()
+    t.session_state["intake_done"] = True
+    t.session_state["state"].slots = dict(SLOTS)
+    t.run()
+    t.chat_input[0].set_value("2주 전부터 연락이 줄었어요").run()
+
+    assert seen["thinking"] == {"type": "disabled"}
+
+
 def test_resend_after_failure_does_not_double_count(monkeypatch):
     """실패 후 같은 말을 다시 보내도 advance()가 두 번 적용되지 않는다."""
     box = {"fail": True}

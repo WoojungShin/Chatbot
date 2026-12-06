@@ -35,6 +35,7 @@ from chatbot import (
 )
 from chatbot.client import EmptyReply, default_model
 from chatbot.scenarios import PHASE_NAMES, SCENARIOS
+from theme import inject_theme
 
 load_dotenv()
 ROOT = Path(__file__).parent
@@ -44,7 +45,7 @@ LOG_DIR = ROOT / "logs"
 # ---------- 사용량 상한 (공용 API key 보호) ----------
 MAX_TURNS = 20            # 세션당 사용자 발화 수
 MAX_INPUT_CHARS = 600     # 한 번에 보낼 수 있는 길이
-MAX_TOKENS_CAP = 1024     # max_tokens 상한
+MAX_TOKENS_CAP = 2048     # max_tokens 상한 (thinking을 켜면 본문과 예산을 나눠 쓴다)
 SESSION_COST_CAP = 0.20   # 세션당 추정 비용(USD) 상한
 PRICE = {  # USD / 1M tokens, https://platform.claude.com/docs/en/about-claude/pricing
     "claude-sonnet-5": (2.0, 10.0),
@@ -74,7 +75,13 @@ def estimate_cost(model: str, usage) -> float:
         + usage.output_tokens * out
     ) / 1e6
 
-st.set_page_config(page_title="ForYou — 연애 상담 컨트롤러", page_icon="💬", layout="wide")
+st.set_page_config(
+    page_title="ForYou — 연애 상담 컨트롤러",
+    page_icon="💬",
+    layout="wide",
+    initial_sidebar_state="collapsed",  # 설정은 기본으로 접어 둔다
+)
+inject_theme()
 
 # ---------- 상태 초기화 ----------
 if "messages" not in st.session_state:
@@ -195,15 +202,21 @@ with st.sidebar:
 
         api_key = secret_api_key()
         if api_key:
-            st.caption("API key: 서버 설정에서 불러옴")
+            st.caption("API key — 서버 설정에서 불러옴")
         else:
-            api_key = st.text_input("ANTHROPIC_API_KEY", type="password")
+            # 서버에 키가 없을 때만 나타나는 보조 입력. 접어 둔다.
+            with st.expander("API key 직접 입력"):
+                api_key = st.text_input(
+                    "ANTHROPIC_API_KEY", type="password", label_visibility="collapsed",
+                    placeholder="sk-ant-…",
+                    help="이 브라우저 세션에만 남고 서버에 저장되지 않습니다.",
+                )
         model = st.selectbox(
             "Model",
             ["claude-sonnet-5", "claude-haiku-4-5"],
             index=0 if default_model() != "claude-haiku-4-5" else 1,
         )
-        max_tokens = st.number_input("Max tokens", 64, MAX_TOKENS_CAP, 800, 64)
+        max_tokens = st.number_input("Max tokens", 64, MAX_TOKENS_CAP, 1200, 64)
         use_stream = st.checkbox(
             "스트리밍", value=False,
             help="켜면 글자가 흐르듯 나오지만, 연결이 한 번 끊기면 그 응답이 중간에 "
@@ -279,11 +292,9 @@ if st.session_state.get("page") == "시연 · 재생":
 
 # ---------- 본문 ----------
 st.title("ForYou")
-st.caption(f"{'컨트롤러 적용' if controlled else '컨트롤러 없음 (baseline)'} · 시연용")
 
 # P1: 정형 정보는 폼으로 받는다 (LLM 호출 없음)
 if controlled and not st.session_state.intake_done:
-    st.info("P1 단계 — 정형 정보는 대화 대신 폼으로 받습니다. 토큰을 쓰지 않습니다.")
     with st.form("intake"):
         c1, c2 = st.columns(2)
         rel = c1.selectbox(INTAKE_LABELS["relationship_type"], ["연애 중", "썸", "이별 후", "짝사랑", "기타"])
@@ -391,6 +402,8 @@ if pending:
             reply = "".join(str(x) for x in reply)
         if not reply.strip():
             undo_turn("응답이 중간에 끊겼습니다 (스트리밍). 사이드바에서 스트리밍을 꺼보세요.")
+        if client.last_truncated:  # 문장이 끊긴 채로 저장되는 걸 알린다
+            st.caption("답변이 Max tokens 상한에서 끊겼습니다. 사이드바에서 상한을 올려주세요.")
         if controlled:
             note_recap_given(cs, reply)  # 정리를 내놓았으면 Phase2R로 올린 뒤 검사한다
         flags = check_reply(reply, cs) if controlled else []
