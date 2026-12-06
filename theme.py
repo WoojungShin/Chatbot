@@ -11,6 +11,9 @@ CSS = """
 <style>
 @import url('https://fonts.googleapis.com/css2?family=Gowun+Batang:wght@400;700&family=Gowun+Dodum&family=Gothic+A1:wght@300;400;500;600;700&display=swap');
 
+/* 브라우저 150% 확대와 같은 비율. 아래 값이 전부 rem이라 같이 커진다 */
+html { font-size: 150%; }
+
 :root {
   --paper:     #FBF7F0;
   --paper-2:   #F6EEE3;
@@ -30,7 +33,7 @@ CSS = """
   --sans: 'Gothic A1', 'Apple SD Gothic Neo', 'Malgun Gothic', sans-serif;
   --soft: 'Gowun Dodum', 'Gothic A1', 'Apple SD Gothic Neo', sans-serif;
   --serif: 'Gowun Batang', 'Apple SD Gothic Neo', serif;
-  --r: 14px;
+  --r: 0.875rem;
   --shadow: 0 1px 2px rgba(74,58,42,.05), 0 10px 26px -14px rgba(74,58,42,.22);
 }
 
@@ -60,7 +63,7 @@ footer, #MainMenu { visibility: hidden; }
 
 [data-testid="stMainBlockContainer"], .block-container {
   padding-top: 2.6rem; padding-bottom: 6rem;
-  max-width: 1060px; margin-left: auto; margin-right: auto;
+  max-width: 66rem; margin-left: auto; margin-right: auto;
 }
 
 /* ── 타이포 ───────────────────────────────────────────── */
@@ -111,7 +114,7 @@ hr, [data-testid="stDivider"] hr { border-color: var(--line-soft) !important; }
   background: var(--card) !important;
   border: 1px solid var(--line) !important;
   border-radius: 999px !important;
-  width: 34px !important; height: 34px !important;
+  width: 2.125rem !important; height: 2.125rem !important;
   color: var(--ink-2) !important;
   box-shadow: var(--shadow) !important;
   margin: .5rem 0 0 .5rem;
@@ -141,7 +144,7 @@ hr, [data-testid="stDivider"] hr { border-color: var(--line-soft) !important; }
   box-shadow: var(--shadow);
   padding: .9rem 1.2rem;
   border-top-left-radius: 5px;
-  max-width: calc(100% - 82px);
+  max-width: calc(100% - 5.15rem);
   /* 스트림릿이 양쪽에 auto 마진을 줘서 말풍선이 가운데로 밀린다. 한쪽을 0으로 고정한다 */
   margin-left: 0 !important;
   margin-right: auto !important;
@@ -154,14 +157,14 @@ hr, [data-testid="stDivider"] hr { border-color: var(--line-soft) !important; }
   border: 1px solid #F0DCD2;
   padding: .9rem 1.2rem;
   border-top-right-radius: 5px;
-  max-width: calc(100% - 82px);
+  max-width: calc(100% - 5.15rem);
   margin-left: auto !important;
   margin-right: 0 !important;
 }
 [data-testid="stChatMessageAvatarUser"],
 [data-testid="stChatMessageAvatarAssistant"] {
   border-radius: 999px !important; border: none !important; color: #fff !important;
-  width: 30px !important; height: 30px !important; flex: none;
+  width: 1.875rem !important; height: 1.875rem !important; flex: none;
   box-shadow: 0 1px 3px rgba(74,58,42,.18);
 }
 [data-testid="stChatMessageAvatarUser"] { background: var(--rose) !important; }
@@ -179,7 +182,7 @@ hr, [data-testid="stDivider"] hr { border-color: var(--line-soft) !important; }
 [data-testid="stChatMessage"] [data-testid="stMarkdownContainer"] p:last-child { margin-bottom: 0; }
 
 /* ── 입력창 ───────────────────────────────────────────── */
-[data-testid="stBottomBlockContainer"] { padding-bottom: 1.6rem; max-width: 1080px; }
+[data-testid="stBottomBlockContainer"] { padding-bottom: 1.6rem; max-width: 66rem; }
 [data-testid="stBottom"] > div { background: transparent; }
 [data-testid="stChatInput"] {
   background: var(--card);
@@ -197,7 +200,7 @@ hr, [data-testid="stDivider"] hr { border-color: var(--line-soft) !important; }
 [data-testid="stChatInputTextArea"]::placeholder { color: #BFB3A4; }
 [data-testid="stChatInputSubmitButton"] {
   background: var(--rose) !important; color: #fff !important;
-  border-radius: 999px !important; width: 34px; height: 34px;
+  border-radius: 999px !important; width: 2.125rem; height: 2.125rem;
 }
 [data-testid="stChatInputSubmitButton"]:hover { background: var(--rose-dk) !important; }
 [data-testid="stChatInputSubmitButton"]:disabled { background: #E2D6C6 !important; }
